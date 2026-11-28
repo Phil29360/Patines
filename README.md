@@ -1,0 +1,72 @@
+# 🏺 Atelier Patines
+
+Application de gestion de **banque de produits** et de **recettes de patines** pour
+sculptures en terre biscuitée (première cuisson).
+
+Fonctionne **100 % hors ligne**, sans installation de paquet : Python (bibliothèque
+standard uniquement) + SQLite.
+
+## Lancement
+
+```bash
+python3 server.py
+```
+
+Puis ouvrir **http://127.0.0.1:8080** dans un navigateur.
+
+La base `patines.db` est créée automatiquement au premier lancement, pré-remplie
+avec 13 produits courants et 6 recettes de patines (toutes modifiables ou supprimables).
+
+## Fonctionnalités
+
+### 📖 Recettes
+- Chaque recette est exprimée **pour 100 ml**, avec le **pourcentage** de chaque
+  ingrédient (recalculé automatiquement, affiché avec une barre visuelle).
+- Étapes d'application numérotées avec **temps de séchage** après chaque couche.
+- Création, modification, suppression, recherche.
+- Les ingrédients pointent vers la banque de produits (ou restent « libres »).
+
+### 🧪 Banque de produits
+- Ajout, modification, suppression de vos propres produits : pigments, oxydes,
+  liants (cire, gomme CMC), diluants, fixatifs…
+- Chaque produit comporte : catégorie, unité (ml/g), description,
+  **précautions de sécurité**, **conseils d'application** et **temps de séchage**,
+  plus des mots-clés utilisés par le générateur.
+
+### ✨ Générateur de recettes
+- Choisissez un type de patine (fauve + bringures, jus d'oxyde bringé,
+  façon bronze, vert-de-gris, terre cuite à l'ancienne…) : l'application construit
+  une recette pour 100 ml à partir **des produits réellement présents dans votre
+  banque**, signale les produits manquants, et détaille les étapes avec les temps
+  de séchage.
+- Aperçu avant enregistrement, ou génération + enregistrement direct.
+
+## Recettes incluses (exemples)
+
+| Recette | Usage |
+|---|---|
+| Patine fauve + bringures (à froid, cire) | robe fauve puis bringures dans le sens du poil |
+| Jus d'oxyde bringé (recuisson) | bringures au manganèse fixées à 980 °C |
+| Jus fauve de base (recuisson) | fond fauve avant les bringures |
+| Patine façon bronze à l'ancienne | superposition de lasures d'oxydes |
+| Vert-de-gris (cuisson) | vert antique au carbonate de cuivre |
+| Terre cuite à l'ancienne | finition gomme-laque |
+
+## ⚠️ Sécurité
+
+Les oxydes et pigments (manganèse, cuivre, fer) sont des poudres fines parfois
+toxiques : porter un masque FFP3 à la pesée, travailler dans un espace aéré, et
+ne jamais utiliser une pièce patinée (sans couverte alimentaire) en contact
+alimentaire. L'application rappelle les précautions de chaque produit.
+
+## Structure
+
+```
+patines/
+├── server.py        # serveur HTTP + API + base SQLite (stdlib uniquement)
+├── static/
+│   ├── index.html   # interface
+│   ├── app.js       # logique front-end
+│   └── style.css
+└── patines.db       # base de données (créée au 1er lancement)
+```

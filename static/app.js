@@ -1,0 +1,352 @@
+/* Atelier Patines — logique front-end */
+
+let PRODUCTS = [];
+let RECIPES = [];
+let CATEGORIES = [];
+let editingProductId = null;
+let editingRecipeId = null;
+
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g,
+  (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function fmtDrying(min) {
+  if (!min || min <= 0) return "";
+  if (min < 60) return `séchage ${min} min`;
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return `séchage ${h} h${m ? " " + m + " min" : ""}`;
+}
+
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  setTimeout(() => t.classList.add("hidden"), 2600);
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    headers: { "Content-Type": "application/json" },
+    ...opts,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  if (!res.ok) throw new Error(`${res.status}`);
+  return res.status === 204 ? null : res.json();
+}
+
+/* --------------------------- Onglets --------------------------- */
+
+document.querySelectorAll(".tab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    $(`#tab-${btn.dataset.tab}`).classList.add("active");
+  });
+});
+
+/* --------------------------- Produits --------------------------- */
+
+async function loadProducts() {
+  PRODUCTS = await api("/api/products");
+  renderProducts();
+}
+
+function renderProducts() {
+  const q = ($("#product-search").value || "").toLowerCase();
+  const list = PRODUCTS.filter(
+    (p) => !q || (p.name + p.category + p.description + p.tags).toLowerCase().includes(q)
+  );
+  $("#products-list").innerHTML = list.length
+    ? list.map((p) => `
+      <div class="card">
+        <h3>${esc(p.name)}</h3>
+        <div><span class="badge">${esc(p.category)}</span><span class="badge">unité : ${esc(p.unit)}</span>
+        ${p.drying_minutes ? `<span class="badge">séchage ${p.drying_minutes} min</span>` : ""}</div>
+        <p class="muted" style="margin-top:.5rem">${esc(p.description)}</p>
+        ${p.safety && p.safety !== "—" ? `<p class="muted" style="margin-top:.4rem">⚠️ ${esc(p.safety)}</p>` : ""}
+        ${p.advice ? `<p class="muted" style="margin-top:.4rem">🖌️ ${esc(p.advice)}</p>` : ""}
+        <div class="card-actions">
+          <button class="btn small" onclick='openProductModal(${JSON.stringify(p.id)})'>Modifier</button>
+          <button class="btn small danger" onclick='deleteProduct(${p.id})'>Supprimer</button>
+        </div>
+      </div>`).join("")
+    : `<p class="muted">Aucun produit trouvé. Ajoutez-en un avec « + Nouveau produit ».</p>`;
+}
+
+function openProductModal(id = null) {
+  editingProductId = id;
+  const p = id ? PRODUCTS.find((x) => x.id === id) : null;
+  $("#product-modal-title").textContent = p ? "Modifier le produit" : "Nouveau produit";
+  $("#p-name").value = p?.name ?? "";
+  $("#p-category").innerHTML = CATEGORIES.map(
+    (c) => `<option ${p && p.category === c ? "selected" : ""}>${esc(c)}</option>`).join("");
+  $("#p-unit").value = p?.unit ?? "ml";
+  $("#p-desc").value = p?.description ?? "";
+  $("#p-safety").value = p?.safety ?? "";
+  $("#p-advice").value = p?.advice ?? "";
+  $("#p-drying").value = p?.drying_minutes ?? 30;
+  $("#p-tags").value = p?.tags ?? "";
+  $("#product-modal").classList.remove("hidden");
+}
+
+async function saveProduct() {
+  const name = $("#p-name").value.trim();
+  if (!name) return toast("Le nom du produit est obligatoire.");
+  const body = {
+    name,
+    category: $("#p-category").value,
+    unit: $("#p-unit").value,
+    description: $("#p-desc").value,
+    safety: $("#p-safety").value,
+    advice: $("#p-advice").value,
+    drying_minutes: parseInt($("#p-drying").value) || 0,
+    tags: $("#p-tags").value,
+  };
+  if (editingProductId) {
+    await api(`/api/products/${editingProductId}`, { method: "PUT", body });
+  } else {
+    await api("/api/products", { method: "POST", body });
+  }
+  closeModals();
+  await loadProducts();
+  toast("Produit enregistré.");
+}
+
+async function deleteProduct(id) {
+  if (!confirm("Supprimer ce produit de la banque ?")) return;
+  await api(`/api/products/${id}`, { method: "DELETE" });
+  await loadProducts();
+  toast("Produit supprimé.");
+}
+
+/* --------------------------- Recettes --------------------------- */
+
+async function loadRecipes() {
+  RECIPES = await api("/api/recipes");
+  renderRecipes();
+}
+
+function totalQty(ingredients) {
+  return ingredients.reduce((s, i) => s + (parseFloat(i.quantity) || 0), 0);
+}
+
+function pct(quantity, total) {
+  if (!total) return 0;
+  return Math.round((quantity / total) * 1000) / 10;
+}
+
+function renderRecipes() {
+  const q = ($("#recipe-search").value || "").toLowerCase();
+  const list = RECIPES.filter(
+    (r) => !q || (r.name + r.effect + r.description).toLowerCase().includes(q)
+  );
+  $("#recipes-list").innerHTML = list.length
+    ? list.map((r) => recipeCard(r)).join("")
+    : `<p class="muted">Aucune recette trouvée. Créez-en une avec « + Nouvelle recette » ou utilisez le Générateur.</p>`;
+}
+
+function recipeCard(r) {
+  const total = totalQty(r.ingredients);
+  const bars = r.ingredients.map((i) => {
+    const p = pct(i.quantity, total);
+    return `<div class="pct-row">
+      <span class="pct-bar" style="width:${Math.max(p, 1.5)}%"></span>
+      <span class="pct-name">${esc(i.name)}</span>
+      <span class="pct-val">${esc(i.quantity)} ${esc(i.unit)} · ${p} %</span>
+    </div>`;
+  }).join("");
+  const steps = r.steps.map((s, n) =>
+    `<li>${esc(s.text)}${s.drying_minutes ? ` <span class="dry">⏳ ${fmtDrying(s.drying_minutes)}</span>` : ""}</li>`
+  ).join("");
+  return `<div class="card">
+    <h3>${esc(r.name)}</h3>
+    <div><span class="badge">pour 100 ml</span>
+      <span class="badge">${r.source === "custom" ? "recette perso" : r.source === "generated" ? "générée" : "exemple"}</span></div>
+    ${r.description ? `<p class="muted" style="margin-top:.5rem">${esc(r.description)}</p>` : ""}
+    <details class="recipe-details">
+      <summary>Détail de la recette</summary>
+      <div style="margin-top:.6rem">${bars}</div>
+      ${r.advice ? `<p class="muted" style="margin-top:.6rem">💡 ${esc(r.advice)}</p>` : ""}
+      <ol class="steps-list">${steps}</ol>
+    </details>
+    <div class="card-actions">
+      <button class="btn small" onclick='openRecipeModal(${JSON.stringify(r.id)})'>Modifier</button>
+      <button class="btn small danger" onclick='deleteRecipe(${r.id})'>Supprimer</button>
+    </div>
+  </div>`;
+}
+
+function addIngredientRow(ing = { product_id: null, name: "", quantity: "", unit: "ml", note: "" }) {
+  const options = PRODUCTS.map((p) =>
+    `<option value="${p.id}" data-name="${esc(p.name)}" data-unit="${esc(p.unit)}"
+      ${ing.product_id === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("");
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><select class="ing-product"><option value="">— produit libre —</option>${options}</select></td>
+    <td class="qty-col"><input type="number" step="0.1" min="0" class="ing-qty" value="${ing.quantity}"></td>
+    <td class="unit-col"><select class="ing-unit"><option ${ing.unit === "ml" ? "selected" : ""}>ml</option><option ${ing.unit === "g" ? "selected" : ""}>g</option></select></td>
+    <td><input type="text" class="ing-note" value="${esc(ing.note || "")}"></td>
+    <td class="ing-pct muted">—</td>
+    <td><button class="btn small danger" onclick="this.closest('tr').remove();updatePcts()">✕</button></td>`;
+  tr.querySelector(".ing-product").addEventListener("change", (e) => {
+    const opt = e.target.selectedOptions[0];
+    if (opt?.dataset.unit) tr.querySelector(".ing-unit").value = opt.dataset.unit;
+    if (!tr.querySelector(".ing-note").value && opt?.dataset.name && !e.target.value) {
+      tr.querySelector(".ing-note").value = opt.dataset.name;
+    }
+    if (e.target.value) tr.querySelector(".ing-note").value = "";
+  });
+  tr.querySelector(".ing-qty").addEventListener("input", updatePcts);
+  $("#r-ingredients").appendChild(tr);
+  updatePcts();
+}
+
+function addStepRow(step = { text: "", drying_minutes: 30 }) {
+  const div = document.createElement("div");
+  div.className = "step-row";
+  div.innerHTML = `<span class="num"></span>
+    <input type="text" class="step-text" placeholder="Décrire l'étape d'application…" value="${esc(step.text)}">
+    <input type="number" class="step-dry" min="0" value="${step.drying_minutes ?? 0}" title="Temps de séchage après cette étape (min)">
+    <span class="dry-label">min de séchage</span>
+    <button class="btn small danger" onclick="this.closest('.step-row').remove();renumberSteps()">✕</button>`;
+  $("#r-steps").appendChild(div);
+  renumberSteps();
+}
+
+function renumberSteps() {
+  document.querySelectorAll("#r-steps .step-row .num").forEach((el, i) => (el.textContent = (i + 1) + "."));
+}
+
+function updatePcts() {
+  const rows = [...document.querySelectorAll("#r-ingredients tr")];
+  const total = rows.reduce((s, tr) =>
+    s + (parseFloat(tr.querySelector(".ing-qty").value) || 0), 0);
+  rows.forEach((tr) => {
+    const qty = parseFloat(tr.querySelector(".ing-qty").value) || 0;
+    tr.querySelector(".ing-pct").textContent = total ? pct(qty, total) + " %" : "—";
+  });
+}
+
+function openRecipeModal(id = null) {
+  editingRecipeId = id;
+  const r = id ? RECIPES.find((x) => x.id === id) : null;
+  $("#recipe-modal-title").textContent = r ? "Modifier la recette" : "Nouvelle recette";
+  $("#r-name").value = r?.name ?? "";
+  $("#r-desc").value = r?.description ?? "";
+  $("#r-advice").value = r?.advice ?? "";
+  $("#r-ingredients").innerHTML = "";
+  $("#r-steps").innerHTML = "";
+  if (r) {
+    r.ingredients.forEach((i) => addIngredientRow(i));
+    r.steps.forEach((s) => addStepRow(s));
+  } else {
+    addIngredientRow();
+    addStepRow();
+  }
+  $("#recipe-modal").classList.remove("hidden");
+}
+
+async function saveRecipe() {
+  const name = $("#r-name").value.trim();
+  if (!name) return toast("Le nom de la recette est obligatoire.");
+  const ingredients = [...document.querySelectorAll("#r-ingredients tr")].map((tr) => {
+    const sel = tr.querySelector(".ing-product");
+    const pid = sel.value ? parseInt(sel.value) : null;
+    const pname = pid ? sel.selectedOptions[0].dataset.name : tr.querySelector(".ing-note").value || "Produit libre";
+    return {
+      product_id: pid,
+      name: pname,
+      quantity: parseFloat(tr.querySelector(".ing-qty").value) || 0,
+      unit: tr.querySelector(".ing-unit").value,
+      note: tr.querySelector(".ing-note").value,
+    };
+  }).filter((i) => i.quantity > 0);
+  if (!ingredients.length) return toast("Ajoutez au moins un ingrédient avec une quantité.");
+  const steps = [...document.querySelectorAll("#r-steps .step-row")].map((row) => ({
+    text: row.querySelector(".step-text").value.trim(),
+    drying_minutes: parseInt(row.querySelector(".step-dry").value) || 0,
+  })).filter((s) => s.text);
+  const body = {
+    name,
+    effect: name,
+    description: $("#r-desc").value,
+    advice: $("#r-advice").value,
+    ingredients,
+    steps,
+  };
+  if (editingRecipeId) {
+    await api(`/api/recipes/${editingRecipeId}`, { method: "PUT", body });
+  } else {
+    await api("/api/recipes", { method: "POST", body });
+  }
+  closeModals();
+  await loadRecipes();
+  toast("Recette enregistrée.");
+}
+
+async function deleteRecipe(id) {
+  if (!confirm("Supprimer cette recette ?")) return;
+  await api(`/api/recipes/${id}`, { method: "DELETE" });
+  await loadRecipes();
+  toast("Recette supprimée.");
+}
+
+/* --------------------------- Générateur --------------------------- */
+
+async function loadEffects() {
+  const effects = await api("/api/effects");
+  $("#effect-select").innerHTML = effects.map((e) => `<option>${esc(e)}</option>`).join("");
+}
+
+async function generate(save) {
+  const effect = $("#effect-select").value;
+  if (!effect) return toast("Choisissez un type de patine.");
+  try {
+    const recipe = await api("/api/generate", { method: "POST", body: { effect, save } });
+    renderGeneratorResult(recipe, save);
+    if (save) {
+      await loadRecipes();
+      toast("Recette générée et enregistrée dans vos recettes.");
+    }
+  } catch (e) {
+    toast("Erreur lors de la génération.");
+  }
+}
+
+function renderGeneratorResult(r, saved) {
+  const total = totalQty(r.ingredients);
+  const bars = r.ingredients.map((i) => {
+    const p = pct(i.quantity, total);
+    return `<div class="pct-row">
+      <span class="pct-bar" style="width:${Math.max(p, 1.5)}%; background:${i.product_id ? "var(--accent)" : "#c9a06a"}"></span>
+      <span class="pct-name">${esc(i.name)}${i.product_id ? "" : ' <span class="badge warn">produit à ajouter</span>'}</span>
+      <span class="pct-val">${esc(i.quantity)} ${esc(i.unit)} · ${p} %</span>
+    </div>`;
+  }).join("");
+  const steps = r.steps.map((s) =>
+    `<li>${esc(s.text)}${s.drying_minutes ? ` <span class="dry">⏳ ${fmtDrying(s.drying_minutes)}</span>` : ""}</li>`).join("");
+  $("#generator-result").innerHTML = `<div class="card">
+    <h3>${esc(r.name)} ${saved ? '<span class="badge">enregistrée</span>' : '<span class="badge">aperçu</span>'}</h3>
+    <p class="muted" style="margin-top:.4rem">${esc(r.description)}</p>
+    <div style="margin-top:.7rem">${bars}</div>
+    ${r.advice ? `<p class="muted missing-note">⚠️ ${esc(r.advice)}</p>` : ""}
+    <ol class="steps-list">${steps}</ol>
+  </div>`;
+}
+
+/* --------------------------- Divers --------------------------- */
+
+function closeModals() {
+  document.querySelectorAll(".modal").forEach((m) => m.classList.add("hidden"));
+}
+document.querySelectorAll(".modal").forEach((m) =>
+  m.addEventListener("click", (e) => { if (e.target === m) closeModals(); }));
+$("#recipe-search").addEventListener("input", renderRecipes);
+$("#product-search").addEventListener("input", renderProducts);
+
+(async function init() {
+  CATEGORIES = await api("/api/categories");
+  await Promise.all([loadProducts(), loadRecipes(), loadEffects()]);
+})();

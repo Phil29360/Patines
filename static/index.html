@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier Patines</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🏺 Atelier Patines</h1>
+  <p class="subtitle">Banque de produits &amp; recettes de patines — sculpture en terre biscuitée</p>
+</header>
+
+<nav>
+  <button class="tab active" data-tab="recipes">📖 Recettes</button>
+  <button class="tab" data-tab="products">🧪 Banque de produits</button>
+  <button class="tab" data-tab="generator">✨ Générateur</button>
+</nav>
+
+<main>
+  <!-- RECETTES -->
+  <section id="tab-recipes" class="panel active">
+    <div class="toolbar">
+      <input id="recipe-search" type="search" placeholder="Rechercher une recette…">
+      <button class="btn primary" onclick="openRecipeModal()">+ Nouvelle recette</button>
+    </div>
+    <div id="recipes-list" class="cards"></div>
+  </section>
+
+  <!-- PRODUITS -->
+  <section id="tab-products" class="panel">
+    <div class="toolbar">
+      <input id="product-search" type="search" placeholder="Rechercher un produit…">
+      <button class="btn primary" onclick="openProductModal()">+ Nouveau produit</button>
+    </div>
+    <div id="products-list" class="cards"></div>
+  </section>
+
+  <!-- GÉNÉRATEUR -->
+  <section id="tab-generator" class="panel">
+    <div class="card generator-card">
+      <h2>✨ Générer une recette</h2>
+      <p class="muted">Choisissez un type de patine : l'application crée une recette pour 100 ml
+      à partir des produits de votre banque, avec les pourcentages, les conseils d'application
+      et les temps de séchage entre chaque couche.</p>
+      <div class="generator-row">
+        <select id="effect-select"></select>
+        <button class="btn primary" onclick="generate(false)">Générer l'aperçu</button>
+        <button class="btn" onclick="generate(true)">Générer et enregistrer</button>
+      </div>
+      <div id="generator-result"></div>
+    </div>
+  </section>
+</main>
+
+<!-- MODALE RECETTE -->
+<div id="recipe-modal" class="modal hidden">
+  <div class="modal-content">
+    <h2 id="recipe-modal-title">Nouvelle recette</h2>
+    <label>Nom de la recette<input id="r-name" type="text"></label>
+    <label>Description / effet recherché<input id="r-desc" type="text"></label>
+    <h3>Ingrédients (recette pour 100 ml)</h3>
+    <p class="muted small">Les pourcentages sont recalculés automatiquement sur la somme des quantités.</p>
+    <table class="ingredients-table">
+      <thead><tr><th>Produit</th><th>Quantité</th><th>Unité</th><th>Note</th><th>%</th><th></th></tr></thead>
+      <tbody id="r-ingredients"></tbody>
+    </table>
+    <button class="btn small" onclick="addIngredientRow()">+ Ajouter un ingrédient</button>
+    <h3>Étapes d'application</h3>
+    <div id="r-steps"></div>
+    <button class="btn small" onclick="addStepRow()">+ Ajouter une étape</button>
+    <label>Conseils généraux<textarea id="r-advice" rows="2"></textarea></label>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModals()">Annuler</button>
+      <button class="btn primary" onclick="saveRecipe()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODALE PRODUIT -->
+<div id="product-modal" class="modal hidden">
+  <div class="modal-content">
+    <h2 id="product-modal-title">Nouveau produit</h2>
+    <label>Nom du produit<input id="p-name" type="text"></label>
+    <label>Catégorie<select id="p-category"></select></label>
+    <label>Unité d'usage<select id="p-unit"><option>ml</option><option>g</option></select></label>
+    <label>Description<textarea id="p-desc" rows="2"></textarea></label>
+    <label>Précautions / sécurité<textarea id="p-safety" rows="2"></textarea></label>
+    <label>Conseils d'application<textarea id="p-advice" rows="2"></textarea></label>
+    <label>Temps de séchage (minutes)<input id="p-drying" type="number" min="0" value="30"></label>
+    <label>Mots-clés (pour le générateur, séparés par des espaces)<input id="p-tags" type="text"></label>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModals()">Annuler</button>
+      <button class="btn primary" onclick="saveProduct()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
