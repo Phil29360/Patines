@@ -27,7 +27,8 @@ echo   Fermez cette fenetre pour arreter l application.
 echo  ============================================
 echo.
 
-start "" cmd /c "timeout /t 2 >nul & start http://127.0.0.1:8080"
+rem Ouvre le navigateur : essaie Chrome, Firefox, puis Edge (toujours present sur Windows)
+start "" cmd /c "timeout /t 2 >nul & (start chrome http://127.0.0.1:8080 2>nul || start firefox http://127.0.0.1:8080 2>nul || start msedge http://127.0.0.1:8080)"
 
 python server.py
 if errorlevel 1 (
