@@ -19,16 +19,38 @@ if not exist server.py (
     cd Patines
 )
 
+set "URL=http://127.0.0.1:8080"
+
+rem Detection du navigateur reellement installe (Firefox d'abord, puis Chrome, puis Edge)
+set "BROWSER="
+if exist "%ProgramFiles%\Mozilla Firefox\firefox.exe" set "BROWSER=%ProgramFiles%\Mozilla Firefox\firefox.exe"
+if not defined BROWSER if exist "%ProgramFiles(x86)%\Mozilla Firefox\firefox.exe" set "BROWSER=%ProgramFiles(x86)%\Mozilla Firefox\firefox.exe"
+if not defined BROWSER if exist "%LOCALAPPDATA%\Mozilla Firefox\firefox.exe" set "BROWSER=%LOCALAPPDATA%\Mozilla Firefox\firefox.exe"
+if not defined BROWSER if exist "%ProgramFiles%\Google\Chrome\Application\chrome.exe" set "BROWSER=%ProgramFiles%\Google\Chrome\Application\chrome.exe"
+if not defined BROWSER if exist "%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe" set "BROWSER=%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe"
+if not defined BROWSER if exist "%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe" set "BROWSER=%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe"
+if not defined BROWSER if exist "%ProgramFiles%\Microsoft\Edge\Application\msedge.exe" set "BROWSER=%ProgramFiles%\Microsoft\Edge\Application\msedge.exe"
+
+rem Petit script temporise qui ouvre le navigateur 2 secondes apres le demarrage du serveur
+set "OPENER=%TEMP%\ouvrir-patines.bat"
+if defined BROWSER (
+    (echo @echo off
+    echo timeout /t 2 ^>nul
+    echo start "" "%BROWSER%" "%URL%")>"%OPENER%"
+) else (
+    (echo @echo off
+    echo timeout /t 2 ^>nul
+    echo start "" "%URL%")>"%OPENER%"
+)
+start "" /min "%OPENER%"
+
 echo.
 echo  ============================================
 echo   Atelier Patines
-echo   Le serveur va demarrer sur http://127.0.0.1:8080
+echo   Le serveur demarre sur %URL%
 echo   Fermez cette fenetre pour arreter l application.
 echo  ============================================
 echo.
-
-rem Ouvre le navigateur : essaie Chrome, Firefox, puis Edge (toujours present sur Windows)
-start "" cmd /c "timeout /t 2 >nul & (start chrome http://127.0.0.1:8080 2>nul || start firefox http://127.0.0.1:8080 2>nul || start msedge http://127.0.0.1:8080)"
 
 python server.py
 if errorlevel 1 (
@@ -42,4 +64,5 @@ if errorlevel 1 (
         exit /b 1
     )
 )
+del "%OPENER%" 2>nul
 pause
