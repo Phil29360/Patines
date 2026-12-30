@@ -148,6 +148,98 @@ async function backToStock(id) {
   toast("Produit de retour en stock.");
 }
 
+/* --------------------- Fiche d'inventaire complète --------------------- */
+
+function fmtQty(q) {
+  return Number(q).toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+}
+
+function fmtStockWithConversion(p) {
+  if (!p.in_stock) return "épuisé";
+  if (p.stock_quantity == null) return "en stock (quantité non précisée)";
+  const q = Number(p.stock_quantity);
+  if (p.unit === "ml") {
+    const l = (q / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 3 });
+    return `${fmtQty(q)} ml (${l} L)`;
+  }
+  if (q >= 1000) return `${fmtQty(q)} g (${(q / 1000).toLocaleString("fr-FR")} kg)`;
+  return `${fmtQty(q)} g`;
+}
+
+function inventoryByCategory() {
+  const groups = {};
+  PRODUCTS.forEach((p) => {
+    (groups[p.category] = groups[p.category] || []).push(p);
+  });
+  return groups;
+}
+
+function buildInventoryHTML() {
+  const groups = inventoryByCategory();
+  const sections = Object.keys(groups).sort().map((cat) => {
+    const rows = groups[cat].map((p) => `
+      <tr>
+        <td>${esc(p.name)}</td>
+        <td>${esc(p.unit)}</td>
+        <td>${fmtStockWithConversion(p)}</td>
+        <td></td>
+        <td></td>
+      </tr>`).join("");
+    return `<tr><td colspan="5" style="background:#e8dcc4;font-weight:bold">${esc(cat)}</td></tr>${rows}`;
+  }).join("");
+  const nb = PRODUCTS.length;
+  const nbEpuises = PRODUCTS.filter((p) => !p.in_stock).length;
+  return `<div class="fiche">
+    <h1>Inventaire de l'atelier</h1>
+    <p class="fiche-sub">Banque de produits — ${nb} références${nbEpuises ? `, dont ${nbEpuises} épuisée(s)` : ""} —
+    ${new Date().toLocaleDateString("fr-FR")}</p>
+    <h2>Stock par produit</h2>
+    <table>
+      <tr><th>Produit</th><th>Unité</th><th>En stock (conversion)</th><th style="width:22%">Quantité relevée</th><th style="width:22%">Observations</th></tr>
+      ${sections}
+    </table>
+    <p class="fiche-foot">Atelier Patines — liquides en ml et L, poudres en g (et kg au-delà de 1000 g).
+    Notez les quantités réellement pesées ou mesurées, puis mettez à jour l'application
+    (🧪 Banque de produits → Modifier → Quantité en stock).</p>
+  </div>`;
+}
+
+function printInventory() {
+  if (!PRODUCTS.length) return toast("La banque de produits est vide.");
+  $("#print-area").innerHTML = buildInventoryHTML();
+  document.body.classList.add("printing");
+  window.print();
+  setTimeout(() => document.body.classList.remove("printing"), 400);
+}
+
+function exportInventory() {
+  if (!PRODUCTS.length) return toast("La banque de produits est vide.");
+  const groups = inventoryByCategory();
+  const lines = [];
+  lines.push("INVENTAIRE DE L'ATELIER — Atelier Patines");
+  lines.push(`Date : ${new Date().toLocaleDateString("fr-FR")}`);
+  lines.push("=".repeat(60));
+  Object.keys(groups).sort().forEach((cat) => {
+    lines.push("");
+    lines.push(`--- ${cat.toUpperCase()} ---`);
+    groups[cat].forEach((p) => {
+      const etat = fmtStockWithConversion(p);
+      lines.push(`  - ${p.name} [${p.unit}] : ${etat}`);
+      lines.push(`      relevé : ______________   observations : ______________`);
+    });
+  });
+  lines.push("");
+  lines.push("-".repeat(60));
+  lines.push("Liquides en ml et L — poudres en g (kg au-delà de 1000 g)");
+  const blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "inventaire-atelier.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Inventaire exporté (fichier texte).");
+}
+
 function printShoppingList() {
   const list = PRODUCTS.filter((p) => !p.in_stock);
   if (!list.length) return toast("La liste de courses est vide.");

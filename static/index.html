@@ -33,6 +33,8 @@
   <section id="tab-products" class="panel">
     <div class="toolbar">
       <input id="product-search" type="search" placeholder="Rechercher un produit…">
+      <button class="btn" onclick="printInventory()" title="Imprimer la fiche d'inventaire complète (ou enregistrer en PDF)">🖨️ Imprimer l'inventaire</button>
+      <button class="btn" onclick="exportInventory()" title="Télécharger l'inventaire en fichier texte">⬇️ Exporter</button>
       <button class="btn primary" onclick="openProductModal()">+ Nouveau produit</button>
     </div>
     <div id="products-list" class="cards"></div>

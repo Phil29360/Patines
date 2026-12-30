@@ -27,6 +27,9 @@ avec 13 produits courants et 6 recettes de patines (toutes modifiables ou suppri
 - Les ingrédients pointent vers la banque de produits (ou restent « libres »).
 
 ### 🧪 Banque de produits
+- **Fiche d'inventaire imprimable** (🖨️) et exportable (⬇️) : toutes les références classées
+  par catégorie, avec le stock en **ml et L** pour les liquides, **g et kg** pour les poudres,
+  et des colonnes vides « Quantité relevée » / « Observations » pour le comptage physique.
 - Ajout, modification, suppression de vos propres produits : pigments, oxydes,
   liants (cire, gomme CMC), diluants, fixatifs…
 - Chaque produit comporte : catégorie, unité (ml/g), description,
