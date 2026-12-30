@@ -171,3 +171,40 @@ textarea { width: 100%; resize: vertical; }
   box-shadow: 0 4px 14px rgba(0,0,0,.3);
 }
 .toast.hidden { display: none; }
+
+/* ------------------ Impression / fiche recette ------------------ */
+
+#print-area { display: none; }
+
+body.printing #print-area { display: block; }
+body.printing header,
+body.printing nav,
+body.printing main { display: none; }
+
+.fiche {
+  font-family: Georgia, "Times New Roman", serif;
+  color: #2a2118;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1rem 2rem;
+}
+.fiche h1 { font-size: 1.5rem; border-bottom: 2px solid #7c4320; padding-bottom: .3rem; }
+.fiche .fiche-sub { color: #6b5d49; font-style: italic; margin-top: .2rem; }
+.fiche h2 { font-size: 1.05rem; margin: 1.1rem 0 .4rem; color: #7c4320; }
+.fiche table { width: 100%; border-collapse: collapse; margin-top: .3rem; }
+.fiche th, .fiche td { border: 1px solid #c9bda6; padding: .35rem .5rem; font-size: .9rem; text-align: left; }
+.fiche th { background: #f0e8d8; }
+.fiche ol { margin-left: 1.3rem; }
+.fiche li { margin: .3rem 0; font-size: .95rem; }
+.fiche .warnings { background: #f9e9e5; border: 1px solid #d8a89c; padding: .6rem .9rem; border-radius: 6px; font-size: .9rem; }
+.fiche .warnings p { margin: .2rem 0; }
+.fiche .fiche-foot { margin-top: 1.4rem; font-size: .78rem; color: #8a7c68; border-top: 1px solid #c9bda6; padding-top: .4rem; }
+.fiche .advice { font-size: .9rem; margin-top: .4rem; }
+
+@media print {
+  body { background: #fff; }
+  body.printing #print-area { display: block; }
+  .fiche { max-width: none; padding: 0; }
+  .fiche h1 { font-size: 1.3rem; }
+  @page { margin: 1.5cm; }
+}

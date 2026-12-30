@@ -173,6 +173,8 @@ function recipeCard(r) {
     </details>
     <div class="card-actions">
       <button class="btn small" onclick='openRecipeModal(${JSON.stringify(r.id)})'>Modifier</button>
+      <button class="btn small" onclick='printRecipe(${JSON.stringify(r.id)})' title="Imprimer la fiche recette (ou enregistrer en PDF)">🖨️ Imprimer</button>
+      <button class="btn small" onclick='exportRecipe(${JSON.stringify(r.id)})' title="Télécharger la fiche en fichier texte">⬇️ Exporter</button>
       <button class="btn small danger" onclick='deleteRecipe(${r.id})'>Supprimer</button>
     </div>
   </div>`;
@@ -334,6 +336,96 @@ function renderGeneratorResult(r, saved) {
     ${r.advice ? `<p class="muted missing-note">⚠️ ${esc(r.advice)}</p>` : ""}
     <ol class="steps-list">${steps}</ol>
   </div>`;
+}
+
+/* --------------------- Impression & export des fiches --------------------- */
+
+function findProductById(id) {
+  return id ? PRODUCTS.find((p) => p.id === id) : null;
+}
+
+function buildFicheHTML(r) {
+  const total = totalQty(r.ingredients);
+  const rows = r.ingredients.map((i) => {
+    const p = findProductById(i.product_id);
+    return `<tr>
+      <td>${esc(i.name)}</td>
+      <td>${esc(i.quantity)} ${esc(i.unit)}</td>
+      <td>${pct(i.quantity, total)} %</td>
+      <td>${p && p.advice ? esc(p.advice) : (i.note ? esc(i.note) : "")}</td>
+    </tr>`;
+  }).join("");
+  const steps = r.steps.map((s) =>
+    `<li>${esc(s.text)}${s.drying_minutes ? ` <em>(⏳ ${fmtDrying(s.drying_minutes)})</em>` : ""}</li>`).join("");
+  const warnings = [...new Set(r.ingredients
+    .map((i) => findProductById(i.product_id))
+    .filter((p) => p && p.safety && p.safety !== "—")
+    .map((p) => p.safety))]
+    .map((w) => `<p>⚠️ ${esc(w)}</p>`).join("");
+  return `<div class="fiche">
+    <h1>${esc(r.name)}</h1>
+    <p class="fiche-sub">Fiche recette pour 100 ml${r.description ? " — " + esc(r.description) : ""}</p>
+    <h2>Ingrédients</h2>
+    <table>
+      <tr><th>Produit</th><th>Quantité</th><th>Part</th><th>Conseil d'application</th></tr>
+      ${rows}
+    </table>
+    ${r.advice ? `<p class="advice">💡 ${esc(r.advice)}</p>` : ""}
+    ${warnings ? `<h2>Sécurité</h2><div class="warnings">${warnings}</div>` : ""}
+    ${steps ? `<h2>Application</h2><ol>${steps}</ol>` : ""}
+    <p class="fiche-foot">Atelier Patines — fiche générée le ${new Date().toLocaleDateString("fr-FR")}.
+    Pourcentages calculés sur la somme des quantités. Précautions rappelées à titre indicatif.</p>
+  </div>`;
+}
+
+function buildFicheText(r) {
+  const total = totalQty(r.ingredients);
+  const lines = [];
+  lines.push(`FICHE RECETTE — ${r.name}`);
+  lines.push(`Pour 100 ml${r.description ? " — " + r.description : ""}`);
+  lines.push("=".repeat(60));
+  lines.push("");
+  lines.push("INGREDIENTS");
+  r.ingredients.forEach((i) => {
+    const p = findProductById(i.product_id);
+    lines.push(`  - ${i.name} : ${i.quantity} ${i.unit}  (${pct(i.quantity, total)} %)`);
+    if (p && p.advice) lines.push(`      conseil : ${p.advice}`);
+    if (p && p.safety && p.safety !== "—") lines.push(`      sécurité : ${p.safety}`);
+  });
+  if (r.advice) { lines.push(""); lines.push(`CONSEILS : ${r.advice}`); }
+  if (r.steps.length) {
+    lines.push("");
+    lines.push("APPLICATION");
+    r.steps.forEach((s, n) => {
+      lines.push(`  ${n + 1}. ${s.text}${s.drying_minutes ? `  [${fmtDrying(s.drying_minutes)}]` : ""}`);
+    });
+  }
+  lines.push("");
+  lines.push("-".repeat(60));
+  lines.push(`Atelier Patines — fiche générée le ${new Date().toLocaleDateString("fr-FR")}`);
+  return lines.join("\n");
+}
+
+function printRecipe(id) {
+  const r = RECIPES.find((x) => x.id === id);
+  if (!r) return;
+  $("#print-area").innerHTML = buildFicheHTML(r);
+  document.body.classList.add("printing");
+  window.print();
+  setTimeout(() => document.body.classList.remove("printing"), 400);
+}
+
+function exportRecipe(id) {
+  const r = RECIPES.find((x) => x.id === id);
+  if (!r) return;
+  const slug = r.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const blob = new Blob(["\ufeff" + buildFicheText(r)], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `fiche-${slug || "recette"}.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Fiche exportée (fichier texte). Usez du papier, l'atelier vous remercie !");
 }
 
 /* --------------------------- Divers --------------------------- */

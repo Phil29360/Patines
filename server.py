@@ -50,9 +50,16 @@ CREATE TABLE IF NOT EXISTS recipes (
     source TEXT NOT NULL DEFAULT 'custom',
     created_at TEXT DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS meta (
+    key TEXT PRIMARY KEY,
+    value TEXT
+);
 """
 
-CATEGORIES = ["Oxyde / Pigment", "Liant", "Diluant", "Additif", "Fixatif", "Autre"]
+SCHEMA_VERSION = "2"
+
+CATEGORIES = ["Oxyde / Pigment", "Liant", "Diluant", "Additif", "Fixatif", "Argile / Engobe", "Autre"]
 
 SEED_PRODUCTS = [
     {
@@ -150,6 +157,54 @@ SEED_PRODUCTS = [
         "safety": "—",
         "advice": "0,5 à 2 % dans l'eau avant d'ajouter les oxydes ; laisser hydrater une nuit si possible.",
         "drying_minutes": 30, "tags": "liant accroche jus",
+    },
+    {
+        "name": "Kaolin (argile blanche)",
+        "category": "Argile / Engobe", "unit": "g",
+        "description": "Argile blanche très fine : base des engobes et, décantée, des terres sigillées.",
+        "safety": "Poudre : masque recommandé à la pesée (silice).",
+        "advice": "Pour une sigillée : hydrater 24 h dans l'eau avec le défloculant, ne prélever que la couche moyenne, la plus fine.",
+        "drying_minutes": 60, "tags": "argile blanche engobe sigillee kaolin",
+    },
+    {
+        "name": "Carbonate de soude (défloculant)",
+        "category": "Additif", "unit": "g",
+        "description": "Défloculant : fluidifie le mélange argile/eau et permet la décantation de la sigillée.",
+        "safety": "Irritant : éviter le contact avec les yeux, gants recommandés.",
+        "advice": "1 à 2 % du mélange. Trop de défloculant rend la sigillée poudreuse après cuisson.",
+        "drying_minutes": 30, "tags": "defloculant sigillee decantation fluide",
+    },
+    {
+        "name": "Sulfate de cuivre",
+        "category": "Additif", "unit": "g",
+        "description": "Sel métallique pour l'enfumage : donne des verts et bleus-verts irréguliers sur la sigillée.",
+        "safety": "Toxique : masque FFP3 et gants, enfumage à l'extérieur, se laver les mains après usage.",
+        "advice": "6-8 % dans la sciure d'enfumage. Rendus variables selon l'humidité de la sciure.",
+        "drying_minutes": 60, "tags": "enfumage vert bleu cuivre sulfate",
+    },
+    {
+        "name": "Sulfate de fer",
+        "category": "Additif", "unit": "g",
+        "description": "Sel métallique pour l'enfumage : donne des oranges, rouilles et jaunes ambrés.",
+        "safety": "Irritant : masque et gants à la manipulation.",
+        "advice": "6-8 % dans la sciure d'enfumage, se marie bien avec le sulfate de cuivre.",
+        "drying_minutes": 60, "tags": "enfumage orange rouille fer sulfate",
+    },
+    {
+        "name": "Sel fin (chlorure de sodium)",
+        "category": "Additif", "unit": "g",
+        "description": "Sel pour l'enfumage : accentue les contrastes et module les couleurs des sels métalliques.",
+        "safety": "—",
+        "advice": "8-10 % dans la sciure d'enfumage.",
+        "drying_minutes": 30, "tags": "enfumage sel chlorure",
+    },
+    {
+        "name": "Sciure de bois fine",
+        "category": "Autre", "unit": "g",
+        "description": "Combustible de l'enfumage : la fumée dépose les noirs et les tons chauds sur la sigillée.",
+        "safety": "Inflammable : enfumer dehors ou dans un local aéré, seau d'eau à portée de main.",
+        "advice": "Sciure de feuillus (chêne, hêtre) tamisée, légèrement humidifiée pour une fumée lente et dense.",
+        "drying_minutes": 0, "tags": "enfumage combustible fumee sciure",
     },
     {
         "name": "Gomme-laque",
@@ -255,6 +310,66 @@ GENERATOR_TEMPLATES = {
             ("Après séchage complet, seconde couche fine si un brillant plus soutenu est souhaité.", 60),
         ],
     },
+    "Terre sigillée blanche (brillance)": {
+        "description": "Sigillée blanche à décantation, appliquée sur terre dure puis lustrée : la brillance sans couverte.",
+        "ingredients": [
+            ("kaolin", 37.0, "g", "Kaolin (argile blanche)"),
+            ("Diluant", 62.0, "ml", "Eau"),
+            ("defloculant", 1.0, "g", "Carbonate de soude (défloculant)"),
+        ],
+        "steps": [
+            ("Mélanger kaolin, eau et défloculant, laisser hydrater et reposer 24 h.", 1440),
+            ("Prélever uniquement la couche moyenne (particules fines) à la poire ou au gobelet, jeter le fond sableux et l'eau claire du dessus.", 30),
+            ("Appliquer 2 à 3 couches fines croisées au pinceau souple sur la terre dure (stade cuir), sans saturer.", 30),
+            ("Lustrer à la cuillère, au galet ou au chiffon doux lorsque la surface est mat mais ferme.", 60),
+            ("Laisser sécher complètement puis biscuire. La brillance ressort après le biscuit ; un enfumage ou une cire peut compléter.", 720),
+        ],
+    },
+    "Terre sigillée colorée (fauve)": {
+        "description": "Sigillée fauve au jus d'oxyde de fer : même principe que la blanche, teintée dans la masse.",
+        "ingredients": [
+            ("kaolin", 35.0, "g", "Kaolin (argile blanche)"),
+            ("Diluant", 61.0, "ml", "Eau"),
+            ("fauve", 3.0, "g", "Pigment fauve (oxyde de fer rouge / ocre jaune)"),
+            ("defloculant", 1.0, "g", "Carbonate de soude (défloculant)"),
+        ],
+        "steps": [
+            ("Mélanger kaolin, eau, pigment et défloculant, laisser reposer 24 h.", 1440),
+            ("Prélever la couche moyenne après décantation.", 30),
+            ("Appliquer 2 à 3 couches fines croisées sur la terre dure.", 30),
+            ("Lustrer au galet ou au chiffon doux avant séchage complet.", 60),
+            ("Séchage complet puis cuisson biscuit. Parfaite comme base avant un enfumage.", 720),
+        ],
+    },
+    "Enfumage additivé (après sigillée)": {
+        "description": "Mélange de sciure pour l'enfumage d'une pièce sigillée biscuitée : verts du cuivre, rouilles du fer, contrastes du sel.",
+        "ingredients": [
+            ("sciure", 80.0, "g", "Sciure de bois fine"),
+            ("sulfate de cuivre", 6.0, "g", "Sulfate de cuivre"),
+            ("sulfate de fer", 6.0, "g", "Sulfate de fer"),
+            ("sel", 8.0, "g", "Sel fin (chlorure de sodium)"),
+        ],
+        "steps": [
+            ("Mélanger soigneusement sciure et sels, humidifier légèrement (la sciure doit rester pulvérulente, non mouillée).", 30),
+            ("Dans un conteneur métallique ou une brique percée (à l'extérieur), déposer une couche de mélange, poser la pièce, combler autour.", 30),
+            ("Allumer par le dessus : la fumée doit couver lentement, pas de flamme franche. Laisser enfumer 1 à 3 h selon l'intensité souhaitée.", 180),
+            ("Laisser refroidir, sortir la pièce, brosser légèrement les dépôts.", 60),
+            ("Finition : cire microcristalline au chiffon pour nourrir et fixer les couleurs de fumée.", 60),
+        ],
+    },
+    "Engobe blanc coloré (avant biscuit)": {
+        "description": "Engobe simple appliqué sur terre dure avant le biscuit : fond clair pour recevoir ensuite jus d'oxydes et bringures.",
+        "ingredients": [
+            ("kaolin", 30.0, "g", "Kaolin (argile blanche)"),
+            ("Diluant", 65.0, "ml", "Eau"),
+            ("fauve", 5.0, "g", "Pigment (ocre jaune, oxyde de fer rouge, manganèse…)"),
+        ],
+        "steps": [
+            ("Délayer le kaolin dans l'eau, ajouter le pigment, bien tamiser le mélange.", 30),
+            ("Appliquer au pinceau large sur la terre dure (stade cuir), en 2 couches croisées fines.", 60),
+            ("Laisser sécher complètement puis cuire le biscuit. Les jus d'oxydes et bringures s'appliquent ensuite sur l'engobe.", 720),
+        ],
+    },
 }
 
 
@@ -267,28 +382,37 @@ def get_db():
 def init_db():
     conn = get_db()
     conn.executescript(SCHEMA)
-    cur = conn.execute("SELECT COUNT(*) FROM products")
-    if cur.fetchone()[0] == 0:
-        for p in SEED_PRODUCTS:
-            conn.execute(
-                "INSERT INTO products (name, category, unit, description, safety, advice, drying_minutes, tags) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (p["name"], p["category"], p["unit"], p["description"], p["safety"],
-                 p["advice"], p["drying_minutes"], p["tags"]),
-            )
-    cur = conn.execute("SELECT COUNT(*) FROM recipes")
-    if cur.fetchone()[0] == 0:
-        for name, tpl in GENERATOR_TEMPLATES.items():
-            ingredients = [
-                {"product_id": None, "name": label, "quantity": qty, "unit": unit, "note": ""}
-                for (_, qty, unit, label) in tpl["ingredients"]
-            ]
-            steps = [{"text": s[0], "drying_minutes": s[1]} for s in tpl["steps"]]
-            conn.execute(
-                "INSERT INTO recipes (name, effect, description, advice, ingredients, steps, source) "
-                "VALUES (?, ?, ?, ?, ?, ?, 'seed')",
-                (name, name, tpl["description"], "", json.dumps(ingredients), json.dumps(steps)),
-            )
+    row = conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()
+    if row and row[0] == SCHEMA_VERSION:
+        conn.close()
+        return
+    # Installation neuve ou migration : ajoute les produits de la banque de référence
+    # sans toucher aux produits existants ni à ceux supprimés par l'utilisateur.
+    for p in SEED_PRODUCTS:
+        conn.execute(
+            "INSERT OR IGNORE INTO products (name, category, unit, description, safety, advice, drying_minutes, tags) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (p["name"], p["category"], p["unit"], p["description"], p["safety"],
+             p["advice"], p["drying_minutes"], p["tags"]),
+        )
+    # Ajoute les recettes exemples manquantes (par nom), sans dupliquer ni écraser.
+    for name, tpl in GENERATOR_TEMPLATES.items():
+        if conn.execute("SELECT 1 FROM recipes WHERE name=?", (name,)).fetchone():
+            continue
+        ingredients = [
+            {"product_id": None, "name": label, "quantity": qty, "unit": unit, "note": ""}
+            for (_, qty, unit, label) in tpl["ingredients"]
+        ]
+        steps = [{"text": s[0], "drying_minutes": s[1]} for s in tpl["steps"]]
+        conn.execute(
+            "INSERT INTO recipes (name, effect, description, advice, ingredients, steps, source) "
+            "VALUES (?, ?, ?, ?, ?, ?, 'seed')",
+            (name, name, tpl["description"], "", json.dumps(ingredients), json.dumps(steps)),
+        )
+    conn.execute(
+        "INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', ?)",
+        (SCHEMA_VERSION,),
+    )
     conn.commit()
     conn.close()
 
