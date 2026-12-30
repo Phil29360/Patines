@@ -60,6 +60,7 @@ CREATE TABLE IF NOT EXISTS meta (
 """
 
 SCHEMA_VERSION = "3"
+APP_VERSION = "3.1"
 
 CATEGORIES = ["Oxyde / Pigment", "Liant", "Diluant", "Additif", "Fixatif", "Argile / Engobe", "Autre"]
 
@@ -499,7 +500,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, {"error": "introuvable"})
             ctype = {"html": "text/html; charset=utf-8", "js": "text/javascript; charset=utf-8",
                      "css": "text/css; charset=utf-8"}.get(fpath.suffix.lstrip("."), "application/octet-stream")
-            return self._send(200, fpath.read_bytes(), ctype)
+            data = fpath.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            # Pas de cache : chaque mise à jour de l'application est chargée immédiatement.
+            self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
+            self.end_headers()
+            self.wfile.write(data)
+            return
         conn = get_db()
         try:
             if path == "/api/products":
@@ -527,6 +536,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, d)
             if path == "/api/effects":
                 return self._send(200, list(GENERATOR_TEMPLATES.keys()))
+            if path == "/api/version":
+                return self._send(200, {"version": APP_VERSION, "schema": SCHEMA_VERSION})
             return self._send(404, {"error": "route inconnue"})
         finally:
             conn.close()

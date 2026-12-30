@@ -31,9 +31,17 @@ async function api(path, opts = {}) {
     ...opts,
     body: opts.body ? JSON.stringify(opts.body) : undefined,
   });
-  if (!res.ok) throw new Error(`${res.status}`);
+  if (!res.ok) throw new Error(`Erreur serveur ${res.status} sur ${path}`);
   return res.status === 204 ? null : res.json();
 }
+
+/* Toute erreur non gérée s'affiche à l'écran au lieu de rester silencieuse. */
+window.addEventListener("unhandledrejection", (e) => {
+  toast("⚠️ " + (e.reason?.message || "Erreur inattendue"));
+});
+window.addEventListener("error", (e) => {
+  toast("⚠️ " + (e.message || "Erreur inattendue"));
+});
 
 /* --------------------------- Onglets --------------------------- */
 
@@ -531,4 +539,8 @@ $("#product-search").addEventListener("input", renderProducts);
 (async function init() {
   CATEGORIES = await api("/api/categories");
   await Promise.all([loadProducts(), loadRecipes(), loadEffects()]);
+  try {
+    const v = await api("/api/version");
+    $(".subtitle").textContent += ` — version ${v.version}`;
+  } catch (e) { /* ancienne version du serveur : pas grave */ }
 })();
