@@ -33,6 +33,13 @@ avec 13 produits courants et 6 recettes de patines (toutes modifiables ou suppri
   **précautions de sécurité**, **conseils d'application** et **temps de séchage**,
   plus des mots-clés utilisés par le générateur.
 
+### 🛒 Liste de courses
+- Chaque produit porte un **état d'inventaire** : en stock (avec quantité optionnelle) ou épuisé.
+- L'onglet **Courses** rassemble automatiquement les produits épuisés : après un achat,
+  indiquez la quantité et cliquez sur « ✓ Acheté » pour remettre le produit en stock.
+- Impression de la liste avec une colonne « Qté achetée » à remplir à la main.
+- Le générateur signale par un badge les ingrédients épuisés d'une recette.
+
 ### ✨ Générateur de recettes
 - Choisissez un type de patine (fauve + bringures, jus d'oxyde bringé,
   façon bronze, vert-de-gris, terre cuite à l'ancienne…) : l'application construit

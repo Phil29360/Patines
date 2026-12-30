@@ -16,6 +16,7 @@
   <button class="tab active" data-tab="recipes">📖 Recettes</button>
   <button class="tab" data-tab="products">🧪 Banque de produits</button>
   <button class="tab" data-tab="generator">✨ Générateur</button>
+  <button class="tab" data-tab="shopping">🛒 Courses</button>
 </nav>
 
 <main>
@@ -35,6 +36,21 @@
       <button class="btn primary" onclick="openProductModal()">+ Nouveau produit</button>
     </div>
     <div id="products-list" class="cards"></div>
+  </section>
+
+  <!-- LISTE DE COURSES -->
+  <section id="tab-shopping" class="panel">
+    <div class="toolbar">
+      <p class="muted" style="flex:1">Votre liste de courses est constituée des produits de la banque
+      marqués « épuisé ». Après un achat, indiquez la quantité et cliquez sur « Acheté » : le produit
+      repasse automatiquement en stock.</p>
+      <button class="btn" onclick="printShoppingList()">🖨️ Imprimer la liste</button>
+    </div>
+    <div class="toolbar">
+      <select id="add-to-list" style="max-width:340px"></select>
+      <button class="btn primary" onclick="addToShoppingList()">+ Ajouter à la liste</button>
+    </div>
+    <div id="shopping-list" class="cards"></div>
   </section>
 
   <!-- GÉNÉRATEUR -->
@@ -85,6 +101,8 @@
     <label>Nom du produit<input id="p-name" type="text"></label>
     <label>Catégorie<select id="p-category"></select></label>
     <label>Unité d'usage<select id="p-unit"><option>ml</option><option>g</option></select></label>
+    <label style="display:flex;align-items:center;gap:.5rem"><input id="p-instock" type="checkbox" style="width:auto;margin:0">Produit actuellement en stock</label>
+    <label>Quantité en stock (optionnel, dans l'unité ci-dessus)<input id="p-stockqty" type="number" min="0" step="0.1"></label>
     <label>Description<textarea id="p-desc" rows="2"></textarea></label>
     <label>Précautions / sécurité<textarea id="p-safety" rows="2"></textarea></label>
     <label>Conseils d'application<textarea id="p-advice" rows="2"></textarea></label>

@@ -51,6 +51,7 @@ document.querySelectorAll(".tab").forEach((btn) => {
 async function loadProducts() {
   PRODUCTS = await api("/api/products");
   renderProducts();
+  renderShopping();
 }
 
 function renderProducts() {
@@ -62,17 +63,102 @@ function renderProducts() {
     ? list.map((p) => `
       <div class="card">
         <h3>${esc(p.name)}</h3>
-        <div><span class="badge">${esc(p.category)}</span><span class="badge">unité : ${esc(p.unit)}</span>
+        <div><span class="badge ${p.in_stock ? "" : "warn"}">${stockLabel(p)}</span>
+        <span class="badge">${esc(p.category)}</span><span class="badge">unité : ${esc(p.unit)}</span>
         ${p.drying_minutes ? `<span class="badge">séchage ${p.drying_minutes} min</span>` : ""}</div>
         <p class="muted" style="margin-top:.5rem">${esc(p.description)}</p>
         ${p.safety && p.safety !== "—" ? `<p class="muted" style="margin-top:.4rem">⚠️ ${esc(p.safety)}</p>` : ""}
         ${p.advice ? `<p class="muted" style="margin-top:.4rem">🖌️ ${esc(p.advice)}</p>` : ""}
         <div class="card-actions">
           <button class="btn small" onclick='openProductModal(${JSON.stringify(p.id)})'>Modifier</button>
+          <button class="btn small" onclick='toggleStock(${p.id})'>${p.in_stock ? "Marquer épuisé" : "De retour en stock"}</button>
           <button class="btn small danger" onclick='deleteProduct(${p.id})'>Supprimer</button>
         </div>
       </div>`).join("")
     : `<p class="muted">Aucun produit trouvé. Ajoutez-en un avec « + Nouveau produit ».</p>`;
+}
+
+function stockLabel(p) {
+  if (p.in_stock) return p.stock_quantity != null ? `✔ en stock (${p.stock_quantity} ${p.unit})` : "✔ en stock";
+  return "✘ épuisé — liste de courses";
+}
+
+async function toggleStock(id) {
+  const p = PRODUCTS.find((x) => x.id === id);
+  if (!p) return;
+  await api(`/api/products/${id}/stock`, { method: "PUT", body: { in_stock: !p.in_stock } });
+  await loadProducts();
+  toast(p.in_stock ? "Produit marqué épuisé (ajouté à la liste de courses)." : "Produit de retour en stock.");
+}
+
+/* --------------------------- Liste de courses --------------------------- */
+
+function renderShopping() {
+  const list = PRODUCTS.filter((p) => !p.in_stock);
+  $("#shopping-list").innerHTML = list.length
+    ? list.map((p) => `
+      <div class="card">
+        <h3>${esc(p.name)}</h3>
+        <div><span class="badge">${esc(p.category)}</span><span class="badge">unité : ${esc(p.unit)}</span></div>
+        ${p.advice ? `<p class="muted" style="margin-top:.5rem">🖌️ ${esc(p.advice)}</p>` : ""}
+        <div class="card-actions">
+          <input type="number" min="0" step="0.1" id="buy-qty-${p.id}" placeholder="Qté achetée" style="width:7.5rem">
+          <button class="btn small primary" onclick='purchaseProduct(${p.id})'>✓ Acheté</button>
+          <button class="btn small" onclick='backToStock(${p.id})'>Retrouvé en stock</button>
+        </div>
+      </div>`).join("")
+    : `<p class="muted">Rien à acheter : tous les produits de la banque sont en stock.</p>`;
+  updateShoppingSelect();
+}
+
+function updateShoppingSelect() {
+  const avail = PRODUCTS.filter((p) => p.in_stock);
+  $("#add-to-list").innerHTML = avail.map((p) =>
+    `<option value="${p.id}">${esc(p.name)} — ${esc(p.category)}</option>`).join("");
+  $("#add-to-list").disabled = !avail.length;
+}
+
+async function addToShoppingList() {
+  const id = parseInt($("#add-to-list").value);
+  if (!id) return toast("Aucun produit disponible à ajouter.");
+  await api(`/api/products/${id}/stock`, { method: "PUT", body: { in_stock: false } });
+  await loadProducts();
+  toast("Produit ajouté à la liste de courses.");
+}
+
+async function purchaseProduct(id) {
+  const qtyEl = document.getElementById(`buy-qty-${id}`);
+  const qty = qtyEl && qtyEl.value !== "" ? parseFloat(qtyEl.value) : null;
+  await api(`/api/products/${id}/stock`, { method: "PUT", body: { in_stock: true, stock_quantity: qty } });
+  await loadProducts();
+  toast("Achat enregistré : produit de retour en stock.");
+}
+
+async function backToStock(id) {
+  await api(`/api/products/${id}/stock`, { method: "PUT", body: { in_stock: true } });
+  await loadProducts();
+  toast("Produit de retour en stock.");
+}
+
+function printShoppingList() {
+  const list = PRODUCTS.filter((p) => !p.in_stock);
+  if (!list.length) return toast("La liste de courses est vide.");
+  const rows = list.map((p) =>
+    `<tr><td>${esc(p.name)}</td><td>${esc(p.category)}</td><td>${esc(p.unit)}</td><td style="width:4rem"></td></tr>`).join("");
+  $("#print-area").innerHTML = `<div class="fiche">
+    <h1>Liste de courses</h1>
+    <p class="fiche-sub">Produits à acheter pour l'atelier — ${new Date().toLocaleDateString("fr-FR")}</p>
+    <h2>Produits épuisés (${list.length})</h2>
+    <table>
+      <tr><th>Produit</th><th>Catégorie</th><th>Unité</th><th>Qté achetée</th></tr>
+      ${rows}
+    </table>
+    <p class="fiche-foot">Atelier Patines — notez les quantités achetées à la main, puis cochez-les
+    dans l'application (« ✓ Acheté ») pour remettre les produits en stock.</p>
+  </div>`;
+  document.body.classList.add("printing");
+  window.print();
+  setTimeout(() => document.body.classList.remove("printing"), 400);
 }
 
 function openProductModal(id = null) {
@@ -88,6 +174,8 @@ function openProductModal(id = null) {
   $("#p-advice").value = p?.advice ?? "";
   $("#p-drying").value = p?.drying_minutes ?? 30;
   $("#p-tags").value = p?.tags ?? "";
+  $("#p-instock").checked = p ? !!p.in_stock : true;
+  $("#p-stockqty").value = p?.stock_quantity ?? "";
   $("#product-modal").classList.remove("hidden");
 }
 
@@ -103,6 +191,8 @@ async function saveProduct() {
     advice: $("#p-advice").value,
     drying_minutes: parseInt($("#p-drying").value) || 0,
     tags: $("#p-tags").value,
+    in_stock: $("#p-instock").checked,
+    stock_quantity: $("#p-stockqty").value === "" ? null : parseFloat($("#p-stockqty").value),
   };
   if (editingProductId) {
     await api(`/api/products/${editingProductId}`, { method: "PUT", body });
@@ -323,7 +413,7 @@ function renderGeneratorResult(r, saved) {
     const p = pct(i.quantity, total);
     return `<div class="pct-row">
       <span class="pct-bar" style="width:${Math.max(p, 1.5)}%; background:${i.product_id ? "var(--accent)" : "#c9a06a"}"></span>
-      <span class="pct-name">${esc(i.name)}${i.product_id ? "" : ' <span class="badge warn">produit à ajouter</span>'}</span>
+      <span class="pct-name">${esc(i.name)}${i.product_id ? "" : ' <span class="badge warn">produit à ajouter</span>'}${i.product_id && i.in_stock === false ? ' <span class="badge warn">épuisé — liste de courses</span>' : ""}</span>
       <span class="pct-val">${esc(i.quantity)} ${esc(i.unit)} · ${p} %</span>
     </div>`;
   }).join("");

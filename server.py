@@ -36,7 +36,9 @@ CREATE TABLE IF NOT EXISTS products (
     safety TEXT DEFAULT '',
     advice TEXT DEFAULT '',
     drying_minutes INTEGER DEFAULT 0,
-    tags TEXT DEFAULT ''
+    tags TEXT DEFAULT '',
+    in_stock INTEGER NOT NULL DEFAULT 1,
+    stock_quantity REAL
 );
 
 CREATE TABLE IF NOT EXISTS recipes (
@@ -57,7 +59,7 @@ CREATE TABLE IF NOT EXISTS meta (
 );
 """
 
-SCHEMA_VERSION = "2"
+SCHEMA_VERSION = "3"
 
 CATEGORIES = ["Oxyde / Pigment", "Liant", "Diluant", "Additif", "Fixatif", "Argile / Engobe", "Autre"]
 
@@ -382,8 +384,15 @@ def get_db():
 def init_db():
     conn = get_db()
     conn.executescript(SCHEMA)
+    # Migration légère : ajoute les colonnes d'inventaire si la base est ancienne.
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(products)")}
+    if "in_stock" not in cols:
+        conn.execute("ALTER TABLE products ADD COLUMN in_stock INTEGER NOT NULL DEFAULT 1")
+    if "stock_quantity" not in cols:
+        conn.execute("ALTER TABLE products ADD COLUMN stock_quantity REAL")
     row = conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()
     if row and row[0] == SCHEMA_VERSION:
+        conn.commit()
         conn.close()
         return
     # Installation neuve ou migration : ajoute les produits de la banque de référence
@@ -443,6 +452,7 @@ def generate_recipe(effect):
                 "product_id": prod["id"], "name": prod["name"],
                 "quantity": qty, "unit": unit,
                 "note": prod["advice"] if key not in CATEGORIES else "",
+                "in_stock": bool(prod["in_stock"]),
             })
         else:
             ingredients.append({"product_id": None, "name": label, "quantity": qty,
@@ -528,11 +538,13 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/products":
                 b = self._json_body()
                 cur = conn.execute(
-                    "INSERT INTO products (name, category, unit, description, safety, advice, drying_minutes, tags) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    "INSERT INTO products (name, category, unit, description, safety, advice, drying_minutes, tags, in_stock, stock_quantity) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (b["name"], b.get("category", "Autre"), b.get("unit", "ml"),
                      b.get("description", ""), b.get("safety", ""), b.get("advice", ""),
-                     int(b.get("drying_minutes", 0)), b.get("tags", "")))
+                     int(b.get("drying_minutes", 0)), b.get("tags", ""),
+                     1 if b.get("in_stock", True) else 0,
+                     b.get("stock_quantity") if b.get("stock_quantity") not in (None, "") else None))
                 conn.commit()
                 return self._send(201, {"id": cur.lastrowid})
             if path == "/api/recipes":
@@ -568,15 +580,28 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         conn = get_db()
         try:
+            if path.startswith("/api/products/") and path.endswith("/stock"):
+                pid = int(path.split("/")[3])
+                b = self._json_body()
+                conn.execute(
+                    "UPDATE products SET in_stock=?, stock_quantity=? WHERE id=?",
+                    (1 if b.get("in_stock", True) else 0,
+                     b.get("stock_quantity") if b.get("stock_quantity") not in (None, "") else None,
+                     pid))
+                conn.commit()
+                return self._send(200, {"ok": True})
             if path.startswith("/api/products/"):
                 pid = int(path.rsplit("/", 1)[1])
                 b = self._json_body()
                 conn.execute(
-                    "UPDATE products SET name=?, category=?, unit=?, description=?, safety=?, advice=?, drying_minutes=?, tags=? "
+                    "UPDATE products SET name=?, category=?, unit=?, description=?, safety=?, advice=?, drying_minutes=?, tags=?, in_stock=?, stock_quantity=? "
                     "WHERE id=?",
                     (b["name"], b.get("category", "Autre"), b.get("unit", "ml"),
                      b.get("description", ""), b.get("safety", ""), b.get("advice", ""),
-                     int(b.get("drying_minutes", 0)), b.get("tags", ""), pid))
+                     int(b.get("drying_minutes", 0)), b.get("tags", ""),
+                     1 if b.get("in_stock", True) else 0,
+                     b.get("stock_quantity") if b.get("stock_quantity") not in (None, "") else None,
+                     pid))
                 conn.commit()
                 return self._send(200, {"ok": True})
             if path.startswith("/api/recipes/"):
