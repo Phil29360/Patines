@@ -12,7 +12,7 @@
 | 1 | Sculpture, mise au net, séchage lent | plusieurs jours |
 | 2 | **Cuisson biscuit** (980-1000 °C) | refroidissement complet |
 | 3 | Réserves à la cire (yeux, détails fins) | 30 min |
-| 4 | **Base marine** : 2 couches fines | 30 min entre couches, **12-24 h** après |
+| 4 | **Base marine** : 1 couche fine (elle restera au fond des cratères) | **12-24 h** après |
 | 5 | **Écume de lave** : couche très épaisse (3-4 mm) sur les volumes | **24 h minimum** |
 | 6 | **Cuisson émail** 1200-1230 °C (cône 6-7) | — |
 | 7 | Ébarbage des cratères tranchants (gants + pierre ponce) | — |
@@ -26,7 +26,7 @@
 
 *Dans l'application : « Émail bleu volcanique — base marine (cône 6) »*
 
-Bleu marine profond et brillant, façon Vallauris « écume de mer » (Fat Lava années 60/70).
+Bleu marine profond et brillant. **Rôle ajusté d'après la photo de référence** : le marine ne doit pas dominer — il ne réapparaîtra qu'**au fond des cratères**, là où l'écume turquoise éclate. D'où une application en 1 couche fine seulement (densité 1,35).
 
 **Recette pour 100 g :**
 
@@ -41,9 +41,9 @@ Bleu marine profond et brillant, façon Vallauris « écume de mer » (Fat Lava 
 | Carbonate de cobalt | 2 | 2 % | bleu profond |
 
 **Application :**
-1. Tamiser tous les composants (80 mesh), ajouter cobalt et fer rouge, tamiser à nouveau. Délayer en eau jusqu'à **densité 1,4** (crème liquide).
-2. Appliquer **2 couches fines** régulières par trempage ou pinceau souple.
-3. **30 min** entre les couches, puis **12 à 24 h** avant l'écume.
+1. Tamiser tous les composants (80 mesh), ajouter cobalt et fer rouge, tamiser à nouveau. Délayer en eau jusqu'à **densité 1,35**.
+2. Appliquer **1 couche fine** régulière par trempage ou pinceau souple.
+3. **12 à 24 h** avant l'écume.
 
 ---
 
@@ -53,20 +53,22 @@ Bleu marine profond et brillant, façon Vallauris « écume de mer » (Fat Lava 
 
 C'est **l'épaisseur** et le **carbure de silice** qui font « bouillir » l'émail : le SiC se décompose à la cuisson en libérant du CO₂ → gonflement, cratères, bulles éclatées.
 
+*Nuancier ajusté sur la photo de référence : **dominante turquoise**, écume presque blanche sur le haut des bulles, bleu profond visible seulement au fond des cratères.*
+
 **Recette pour 100 g :**
 
 | Ingrédient | g | % | Rôle |
 |---|---|---|---|
-| Frit 3134 | 47 | 47 % | flux |
+| Frit 3134 | 50 | 50 % | flux, brillance |
 | Silice 325 mesh | 23 | 23 % | verre |
 | Kaolin (argile blanche) | 14 | 14 % | tenue |
-| Dioxyde de titane | 9 | 9 % | blanc-bleuté « écume » |
+| **Carbonate de cuivre** | **4** | **4 %** | **donne le turquoise dominant** |
+| Dioxyde de titane | 4 | 4 % | écume blanche réservée aux reliefs |
 | **Carbure de silice 180-240 mesh** | **5** | **5 %** | **cratères / effet lave** |
-| Carbonate de cuivre | 2 | 2 % | touches turquoise |
 
 **Application :**
 1. Tamiser frit, kaolin, silice, titane ; ajouter le cuivre ; incorporer le **SiC EN DERNIER, au tamis fin, sans écraser les grains**. Densité **1,5** (plus épais que la base).
-2. Appliquer **en couche très épaisse (3-4 mm)** uniquement sur les volumes : à la louche, à la brosse dure ou **en coulures** par-dessus la base marine. On peut tamponner à l'éponge pour les vagues.
+2. Appliquer **en couche très épaisse (3-4 mm)** sur **80-90 % de la surface** (chez la référence, même les zones plates sont bullées) : à la louche, à la brosse dure ou **en coulures** par-dessus la base marine. On peut tamponner à l'éponge pour les vagues.
 3. **Séchage 24 h minimum** avant cuisson (pièce épaisse : risque d'éclatement sinon).
 4. Cuisson **1200-1230 °C (cône 6-7)**, kiln wash sous la pièce.
 5. **Ébarbage** : les pointes de SiC non fondues sont tranchantes comme du verre → pierre ponce + gants. Sur la carapace, ébarbage doux : c'est une pièce qu'on touche.
@@ -98,6 +100,8 @@ Application en 2 temps : couche fine de teinte sur toute la pièce, puis couche 
 
 **9 carreaux** : 3 épaisseurs d'application × 3 doses de SiC (2 %, 4 %, 6 %), cuisson cône 6.
 On cherche le point d'équilibre (généralement **4 % SiC + couche épaisse**). Noter chaque combinaison au dos (griffe).
+
+**Essai de nuance turquoise** : SiC constant à 5 %, faire varier le carbonate de cuivre **3 % / 4 % / 5 %** — on voit basculer du bleu-vert au turquoise franc (4 % correspond à la référence).
 
 ---
 
