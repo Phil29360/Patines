@@ -59,8 +59,8 @@ CREATE TABLE IF NOT EXISTS meta (
 );
 """
 
-SCHEMA_VERSION = "3"
-APP_VERSION = "3.1"
+SCHEMA_VERSION = "4"
+APP_VERSION = "3.2"
 
 CATEGORIES = ["Oxyde / Pigment", "Liant", "Diluant", "Additif", "Fixatif", "Argile / Engobe", "Autre"]
 
@@ -217,6 +217,54 @@ SEED_PRODUCTS = [
         "advice": "En finition, couche fine au pinceau doux ou au chiffon, après patine sèche.",
         "drying_minutes": 60, "tags": "vernis finition fixatif",
     },
+    {
+        "name": "Feldspath potassique (Custer)",
+        "category": "Additif", "unit": "g",
+        "description": "Feldspath potassique : fondant principal des émaux haute température (cône 6-10), donne la vitrification et la brillance.",
+        "safety": "Poudre contenant de la silice libre : masque FFP3 à la pesée.",
+        "advice": "40 à 50 % d'un émail cône 6. Tamiser à 80 mesh avant usage.",
+        "drying_minutes": 30, "tags": "feldspath custer email flux potasse",
+    },
+    {
+        "name": "Silice 325 mesh",
+        "category": "Additif", "unit": "g",
+        "description": "Quartz très fin : verre de base des émaux, apporte dureté et brillance après cuisson.",
+        "safety": "Silice libre très fine : masque FFP3 obligatoire à la pesée et au tamisage.",
+        "advice": "15 à 30 % d'un émail. Toujours tamiser avant d'ajouter les colorants.",
+        "drying_minutes": 30, "tags": "silice quartz email verre 325",
+    },
+    {
+        "name": "Whiting (carbonate de calcium)",
+        "category": "Additif", "unit": "g",
+        "description": "Carbonate de calcium : fondant secondaire des émaux, durcit la surface et favorise les effets texturés.",
+        "safety": "Poudre : masque recommandé à la pesée.",
+        "advice": "5 à 20 % d'un émail. Trop de whiting rend l'émail mat et terne.",
+        "drying_minutes": 30, "tags": "whiting calcium email fondant",
+    },
+    {
+        "name": "Carbure de silice 180-240 mesh",
+        "category": "Additif", "unit": "g",
+        "description": "L'ingrédient clé des émaux cratère / Fat Lava : il se décompose à la cuisson en libérant du CO2, l'émail bout, gonfle et forme cratères et bulles éclatées.",
+        "safety": "Poudre abrasive très fine : masque FFP3 obligatoire. Après cuisson, ébarber les cratères tranchants avec une pierre ponce et des gants.",
+        "advice": "2 à 6 % du mélange, ajouté EN DERNIER au tamis. Toujours faire des carreaux d'essai (2 %, 4 %, 6 %) avant la pièce définitive. Pièce non alimentaire.",
+        "drying_minutes": 60, "tags": "carbure silice cratere lave volcanique ecume fat lava",
+    },
+    {
+        "name": "Dioxyde de titane",
+        "category": "Oxyde / Pigment", "unit": "g",
+        "description": "Opacifiant blanc-bleuté : donne les tons écume et les nuances laiteuses des émaux texturés.",
+        "safety": "Poudre fine : masque recommandé à la pesée.",
+        "advice": "5 à 12 % du mélange pour un effet écume opalescent. Plus il y en a, plus l'émail est blanc et opaque.",
+        "drying_minutes": 30, "tags": "titane blanc opacifiant ecume",
+    },
+    {
+        "name": "Carbonate de cobalt",
+        "category": "Oxyde / Pigment", "unit": "g",
+        "description": "Colorant bleu le plus puissant en cuisson : du bleu clair au bleu marine profond selon le dosage.",
+        "safety": "Toxique : masque FFP3 et gants obligatoires à la pesée, ne jamais disperser la poudre.",
+        "advice": "1 à 3 % pour un bleu franc, jusqu'à 4 % associé à l'oxyde de fer pour un bleu marine sombre.",
+        "drying_minutes": 30, "tags": "cobalt bleu marine colorant",
+    },
 ]
 
 # Modèles de génération : rôle -> (catégorie ou mot-clé de recherche, pourcentage, unité, libellé)
@@ -358,6 +406,59 @@ GENERATOR_TEMPLATES = {
             ("Allumer par le dessus : la fumée doit couver lentement, pas de flamme franche. Laisser enfumer 1 à 3 h selon l'intensité souhaitée.", 180),
             ("Laisser refroidir, sortir la pièce, brosser légèrement les dépôts.", 60),
             ("Finition : cire microcristalline au chiffon pour nourrir et fixer les couleurs de fumée.", 60),
+        ],
+    },
+    "Émail bleu volcanique — base marine (cône 6)": {
+        "description": "Base bleu marine profonde et brillante, façon Vallauris « écume de mer » : première couche avant l'écume de lave.",
+        "ingredients": [
+            ("frit 3134", 23.0, "g", "Frit 3134"),
+            ("feldspath", 41.0, "g", "Feldspath potassique (Custer)"),
+            ("kaolin", 15.0, "g", "Kaolin (argile blanche)"),
+            ("silice", 13.0, "g", "Silice 325 mesh"),
+            ("whiting", 8.0, "g", "Whiting (carbonate de calcium)"),
+            ("cobalt", 2.0, "g", "Carbonate de cobalt"),
+            ("fer rouge", 3.0, "g", "Oxyde de fer rouge"),
+        ],
+        "steps": [
+            "Tamiser ensemble tous les composants (80 mesh), puis ajouter carbonate de cobalt et oxyde de fer rouge, tamiser à nouveau. Délayer en eau jusqu'à densité 1,4 (crème liquide).",
+            ("Appliquer 2 couches fines régulières par trempage ou pinceau souple sur le biscuit.", 30),
+            ("Laisser sécher 12 à 24 h avant l'application de l'écume : la base doit être bien sèche pour supporter la couche épaisse qui suit.", 720),
+        ],
+    },
+    "Écume de lave — cratère au carbure de silice (par-dessus)": {
+        "description": "Couche épaisse qui bout et forme cratères et bulles éclatées, effet Fat Lava / écume de mer Vallauris, à recouvrir sur la base marine.",
+        "ingredients": [
+            ("frit 3134", 50.0, "g", "Frit 3134"),
+            ("kaolin", 15.0, "g", "Kaolin (argile blanche)"),
+            ("silice", 25.0, "g", "Silice 325 mesh"),
+            ("titane", 10.0, "g", "Dioxyde de titane"),
+            ("carbure", 5.0, "g", "Carbure de silice 180-240 mesh"),
+            ("cuivre", 2.0, "g", "Carbonate de cuivre"),
+        ],
+        "steps": [
+            "Tamiser frit, kaolin, silice et titane. Ajouter le carbonate de cuivre, puis incorporer le carbure de silice EN DERNIER, au tamis fin, sans écraser les grains. Densité 1,5 (plus épais que la base).",
+            ("Appliquer EN COUCHE TRÈS ÉPAISSE (3-4 mm) uniquement sur les zones d'écume : à la louche, à la brosse dure ou en coulures par-dessus la base marine. C'est l'épaisseur qui fait bouillir l'émail.", 60),
+            ("Séchage complet obligatoire avant cuisson : 24 h minimum (pièce épaisse, risque d'éclatement sinon).", 1440),
+            ("Cuisson 1200-1230 °C (cône 6-7). Protéger le four : kiln wash sous la pièce, l'écume peut couler.", 0),
+            ("Après cuisson : ébarber doucement les cratères tranchants à la pierre ponce avec des gants (points de SiC non fondus = coupants). Pièce non alimentaire.", 60),
+        ],
+    },
+    "Bleu volcanique version terre cuite (basse température)": {
+        "description": "Même effet écume de lave adapté à une cuisson faïence / terre cuite 1000-1050 °C : plus de carbure de silice et application encore plus épaisse.",
+        "ingredients": [
+            ("frit 3134", 55.0, "g", "Frit 3134"),
+            ("kaolin", 12.0, "g", "Kaolin (argile blanche)"),
+            ("silice", 28.0, "g", "Silice 325 mesh"),
+            ("titane", 5.0, "g", "Dioxyde de titane"),
+            ("carbure", 6.0, "g", "Carbure de silice 180-240 mesh"),
+            ("cobalt", 3.0, "g", "Carbonate de cobalt"),
+        ],
+        "steps": [
+            "Mélanger et tamiser tous les composants, carbure de silice ajouté en dernier. Densité 1,5.",
+            ("Application en 2 temps : d'abord une couche fine de teinte sur toute la pièce, puis la couche écume très épaisse (4 mm) sur les volumes.", 60),
+            ("Séchage 24 h minimum avant cuisson.", 1440),
+            ("Cuisson 1000-1050 °C. À basse température il faut plus de SiC et plus d'épaisseur pour que l'effet cratère se déclenche.", 0),
+            ("Ébarbage des cratères tranchants après cuisson, au greffon doux ou à la pierre ponce.", 60),
         ],
     },
     "Engobe blanc coloré (avant biscuit)": {

@@ -15,7 +15,9 @@ python3 server.py
 Puis ouvrir **http://127.0.0.1:8080** dans un navigateur.
 
 La base `patines.db` est créée automatiquement au premier lancement, pré-remplie
-avec 13 produits courants et 6 recettes de patines (toutes modifiables ou supprimables).
+avec 25 produits courants et 13 recettes (patines et émaux, toutes modifiables ou
+supprimables). Les mises à jour ajoutent automatiquement les nouveaux produits et
+recettes de référence, sans jamais toucher à vos données personnelles.
 
 ## Fonctionnalités
 
@@ -42,6 +44,14 @@ avec 13 produits courants et 6 recettes de patines (toutes modifiables ou suppri
   indiquez la quantité et cliquez sur « ✓ Acheté » pour remettre le produit en stock.
 - Impression de la liste avec une colonne « Qté achetée » à remplir à la main.
 - Le générateur signale par un badge les ingrédients épuisés d'une recette.
+
+### 🌋 Émaux haute température (cône 6) — effet volcanique
+- Trois recettes façon Vallauris « écume de mer » / Fat Lava : **base bleu marine**
+  (cobalt + fer, cône 6), **écume de lave au carbure de silice** (cratères et bulles
+  éclatées, à recouvrir sur la base) et **version terre cuite** (1000-1050 °C).
+- Conseils intégrés : application en couche très épaisse (3-4 mm), séchage 24 h avant
+  cuisson, kiln wash, ébarbage des cratères tranchants, pièce non alimentaire,
+  carreaux d'essai recommandés (2 %, 4 %, 6 % de SiC).
 
 ### ✨ Générateur de recettes
 - Choisissez un type de patine (fauve + bringures, jus d'oxyde bringé,
