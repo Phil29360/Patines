@@ -59,8 +59,8 @@ CREATE TABLE IF NOT EXISTS meta (
 );
 """
 
-SCHEMA_VERSION = "5"
-APP_VERSION = "3.3"
+SCHEMA_VERSION = "6"
+APP_VERSION = "3.4"
 
 CATEGORIES = ["Oxyde / Pigment", "Liant", "Diluant", "Additif", "Fixatif", "Argile / Engobe", "Émail / Couverte", "Peinture / Acrylique", "Autre"]
 
@@ -694,7 +694,96 @@ GENERATOR_TEMPLATES = {
             ("Laisser sécher complètement puis cuire le biscuit. Les jus d'oxydes et bringures s'appliquent ensuite sur l'engobe.", 720),
         ],
     },
+    "Lasure à la gomme arabique (à froid)": {
+        "description": "Lasure aux pigments de terre liés à la gomme arabique : creuse les modelés sur biscuit, finition au vernis ou à la cire.",
+        "ingredients": [
+            ("Diluant", 84.0, "ml", "Eau"),
+            ("gomme arabique", 12.0, "ml", "Gomme arabique"),
+            ("ocre de ru", 2.5, "g", "Pigment Ocre de Ru 255 (ton sable)"),
+            ("ombre naturelle", 1.0, "g", "Pigment Ombre naturelle (ombres)"),
+            ("sienne naturelle", 0.5, "g", "Pigment Sienne naturelle (chaud)"),
+        ],
+        "steps": [
+            "Diluer la gomme arabique dans l'eau (environ 1 volume de gomme pour 3 d'eau), puis incorporer les pigments tamisés.",
+            ("Appliquer en voile fin au pinceau large ou au chiffon sur le biscuit.", 60),
+            ("Essuyer les reliefs : la lasure creuse les modelés.", 30),
+            ("Répéter en insistant dans les creux jusqu'à la profondeur voulue.", 60),
+            ("Séchage complet, puis protection au vernis acrylique brillant ou à la cire lustrable.", 120),
+        ],
+    },
+    "Cire pigmentée aux terres naturelles (finition satinée)": {
+        "description": "Patine à froid à la cire lustrable chargée de pigments de terre : chaud, profond, protège la pièce.",
+        "ingredients": [
+            ("cire de protection lustrable", 92.0, "ml", "Cire de protection lustrable"),
+            ("sienne naturelle", 4.0, "g", "Pigment Sienne naturelle"),
+            ("ocre rouge", 2.5, "g", "Pigment Ocre rouge du Vaucluse"),
+            ("ombre naturelle", 1.5, "g", "Pigment Ombre naturelle"),
+        ],
+        "steps": [
+            "Mélanger les pigments à la cire lustrable jusqu'à consistance homogène (mortier ou palette).",
+            ("Appliquer au chiffon ou au pinceau large en couche mince.", 60),
+            ("Essuyer les reliefs pour réserver les arêtes.", 30),
+            ("Lustrer au chiffon doux une fois la surface sèche.", 60),
+        ],
+    },
+    "Effet fer rouillé (Métalis + Oxyrouille)": {
+        "description": "Revêtement métallique effet fer developpé en rouille à l'Oxyrouille : pièce d'aspect industriel ancien, fixée au vernis.",
+        "ingredients": [
+            ("metalise fer", 70.0, "g", "Revêtement Métalis Fer"),
+            ("oxyrouille", 25.0, "ml", "Oxyrouille Métalis"),
+            ("ombre naturelle", 5.0, "g", "Pigment Ombre naturelle (profondeur)"),
+        ],
+        "steps": [
+            ("Appliquer le Revêtement Métalis Fer en 2 couches croisées sur la pièce propre et sèche.", 240),
+            ("Tamponner l'Oxyrouille par zones à l'éponge : la rouille se développe en surface.", 720),
+            ("Accentuer les creux avec une lasure d'ombre naturelle, puis brosser légèrement les reliefs.", 120),
+            ("Fixer au vernis acrylique pour stopper l'évolution de l'effet.", 120),
+        ],
+    },
+    "Sigillée teintée à l'ocre (à partir de la sigillée prête)": {
+        "description": "Terre sigillée Blanche prête à l'emploi, teintée aux ocres du stock : économise la préparation à la décantation.",
+        "ingredients": [
+            ("sigillee blanche", 82.0, "ml", "Terre sigillée Blanche"),
+            ("ocre rouge", 10.0, "ml", "Pigment Ocre rouge du Vaucluse"),
+            ("gomme arabique", 3.0, "ml", "Gomme arabique (accroche)"),
+            ("bentonite", 2.0, "g", "Bentonite (suspension)"),
+            ("Diluant", 3.0, "ml", "Eau"),
+        ],
+        "steps": [
+            ("Mélanger sigillée, pigments, gomme et bentonite ; laisser reposer 1 h et remuer avant emploi.", 60),
+            ("Appliquer 2-3 couches fines croisées sur la terre dure (stade cuir).", 30),
+            ("Lustrer au galet ou au chiffon doux quand la surface est mate et ferme.", 60),
+            ("Séchage complet puis biscuit ; la brillance ressort après cuisson.", 720),
+        ],
+    },
 }
+
+# Produits de la banque de référence absents de l'inventaire de l'atelier :
+# passés automatiquement en épuisé pour remonter dans l'onglet Courses.
+OUT_OF_STOCK_REFERENCE = [
+    "Oxyde de fer rouge",
+    "Oxyde de fer noir",
+    "Dioxyde de manganèse",
+    "Ocre jaune",
+    "Sienne brûlée",
+    "Cire microcristalline",
+    "White spirit",
+    "Frit 3134",
+    "Gomme CMC",
+    "Kaolin (argile blanche)",
+    "Carbonate de soude (défloculant)",
+    "Sulfate de cuivre",
+    "Sulfate de fer",
+    "Sel fin (chlorure de sodium)",
+    "Sciure de bois fine",
+    "Gomme-laque",
+    "Feldspath potassique (Custer)",
+    "Silice 325 mesh",
+    "Whiting (carbonate de calcium)",
+    "Carbure de silice 180-240 mesh",
+    "Dioxyde de titane",
+    "Carbonate de cobalt",
+]
 
 
 def get_db():
@@ -726,6 +815,15 @@ def init_db():
             (p["name"], p["category"], p["unit"], p["description"], p["safety"],
              p["advice"], p["drying_minutes"], p["tags"], p.get("stock_quantity")),
         )
+    # Produits de référence non présents dans l'inventaire de l'atelier : épuisés
+    # (remontent dans l'onglet Courses). Eau et produits doublés par l'inventaire
+    # restent en stock ; la quantité du carbonate de cuivre est renseignée si vide.
+    for name in OUT_OF_STOCK_REFERENCE:
+        conn.execute("UPDATE products SET in_stock = 0 WHERE name = ?", (name,))
+    conn.execute(
+        "UPDATE products SET stock_quantity = 250 "
+        "WHERE name = 'Carbonate de cuivre' AND stock_quantity IS NULL"
+    )
     # Ajoute les recettes exemples manquantes (par nom), sans dupliquer ni écraser.
     for name, tpl in GENERATOR_TEMPLATES.items():
         if conn.execute("SELECT 1 FROM recipes WHERE name=?", (name,)).fetchone():

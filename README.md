@@ -16,9 +16,14 @@ Puis ouvrir **http://127.0.0.1:8080** dans un navigateur.
 
 La base `patines.db` est créée automatiquement au premier lancement, pré-remplie
 avec **73 produits** (banque de référence + inventaire complet de l'atelier, avec
-les conditionnements réels en stock) et 13 recettes (patines et émaux, toutes
+les conditionnements réels en stock) et **17 recettes** (patines et émaux, toutes
 modifiables ou supprimables). Catégories : oxydes, liants, diluants, additifs,
 fixatifs, argiles/engobes, **émail/couverte**, **peinture/acrylique**, autres.
+Les produits de référence absents de l'inventaire de l'atelier sont marqués
+**épuisés** et remontent automatiquement dans l'onglet Courses.
+Recettes construites sur le stock de l'atelier : lasure à la gomme arabique,
+cire pigmentée aux terres, effet fer rouillé (Métalis + Oxyrouille),
+sigillée teintée à l'ocre.
 Les mises à jour ajoutent automatiquement les nouveaux produits et
 recettes de référence, sans jamais toucher à vos données personnelles.
 
