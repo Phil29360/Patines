@@ -244,17 +244,18 @@ function printShoppingList() {
   const list = PRODUCTS.filter((p) => !p.in_stock);
   if (!list.length) return toast("La liste de courses est vide.");
   const rows = list.map((p) =>
-    `<tr><td>${esc(p.name)}</td><td>${esc(p.category)}</td><td>${esc(p.unit)}</td><td style="width:4rem"></td></tr>`).join("");
+    `<tr><td>${esc(p.name)}</td><td>${esc(p.category)}</td><td>${esc(p.unit)}</td><td style="width:4rem"></td><td style="width:6rem"></td></tr>`).join("");
   $("#print-area").innerHTML = `<div class="fiche">
     <h1>Liste de courses</h1>
     <p class="fiche-sub">Produits à acheter pour l'atelier — ${new Date().toLocaleDateString("fr-FR")}</p>
     <h2>Produits épuisés (${list.length})</h2>
     <table>
-      <tr><th>Produit</th><th>Catégorie</th><th>Unité</th><th>Qté achetée</th></tr>
+      <tr><th>Produit</th><th>Catégorie</th><th>Unité</th><th>Qté achetée</th><th>Prix (€)</th></tr>
       ${rows}
+      <tr><td colspan="4" style="text-align:right"><strong>TOTAL estimé</strong></td><td></td></tr>
     </table>
-    <p class="fiche-foot">Atelier Patines — notez les quantités achetées à la main, puis cochez-les
-    dans l'application (« ✓ Acheté ») pour remettre les produits en stock.</p>
+    <p class="fiche-foot">Atelier Patines — notez les prix à la main pour chiffrer vos dépenses,
+    puis cochez les quantités achetées dans l'application (« ✓ Acheté ») pour remettre les produits en stock.</p>
   </div>`;
   document.body.classList.add("printing");
   window.print();
