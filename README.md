@@ -15,8 +15,11 @@ python3 server.py
 Puis ouvrir **http://127.0.0.1:8080** dans un navigateur.
 
 La base `patines.db` est créée automatiquement au premier lancement, pré-remplie
-avec 25 produits courants et 13 recettes (patines et émaux, toutes modifiables ou
-supprimables). Les mises à jour ajoutent automatiquement les nouveaux produits et
+avec **73 produits** (banque de référence + inventaire complet de l'atelier, avec
+les conditionnements réels en stock) et 13 recettes (patines et émaux, toutes
+modifiables ou supprimables). Catégories : oxydes, liants, diluants, additifs,
+fixatifs, argiles/engobes, **émail/couverte**, **peinture/acrylique**, autres.
+Les mises à jour ajoutent automatiquement les nouveaux produits et
 recettes de référence, sans jamais toucher à vos données personnelles.
 
 ## Fonctionnalités
